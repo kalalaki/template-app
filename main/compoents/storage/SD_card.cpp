@@ -29,12 +29,13 @@ SD_card::SD_card(/* args */)
     };
 
     /* card结构体包含了sd卡的重要信息 */
-    sdmmc_card_t *card;
+    /* 注释掉是因为在类中定义了 */
+    //sdmmc_card_t *card;
     const char mount_point[] = MOUNT_POINT;
     ESP_LOGI(TAG, "Initializing SD card");
 
     /* 主机控制器描述符 */
-    sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+    host = SDSPI_HOST_DEFAULT();
     host.slot = SPI2_HOST; // 使用 SPI2 主机
 
     /* SPI总线配置结构体 */
@@ -80,6 +81,16 @@ SD_card::SD_card(/* args */)
     /* 打印一下sd卡的特性 */
     sdmmc_card_print_info(stdout, card);
 };
+
+SD_card::~SD_card()
+{
+    /* 卸载SD卡文件系统 */
+    esp_vfs_fat_sdcard_unmount(MOUNT_POINT, card);
+    ESP_LOGI(TAG, "Card unmounted");
+
+    /* 释放SPI总线 */
+    spi_bus_free(SPI2_HOST);
+}
 
 esp_err_t SD_card ::s_example_write_file(const char *path, char *data)
 {

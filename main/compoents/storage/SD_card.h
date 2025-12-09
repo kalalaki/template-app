@@ -2,14 +2,19 @@
 #include "esp_err.h"
 #include <vector>
 #include <stdint.h>
+#include "sdmmc_cmd.h"
 
 
 class SD_card{
 private:
-    /* data */
+    
 public:
+    /* 我需要在不同函数使用这两个参量，所以把他放在属性中 */
+    sdmmc_card_t *card = nullptr;   // 挂载时返回的指针
+    sdmmc_host_t host{};            // 如需在析构时 free bus，可保存
+
     SD_card(/* args */);
-    //~SD_card();
+    ~SD_card();
 
     esp_err_t s_example_write_file(const char *path, char *data);
     esp_err_t s_example_read_file(const char *path);
